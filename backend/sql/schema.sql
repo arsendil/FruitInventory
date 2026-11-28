@@ -1,4 +1,4 @@
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
     id BIGSERIAL PRIMARY KEY,
     username VARCHAR(64) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
@@ -9,7 +9,7 @@ CREATE TABLE users (
         CHECK (role IN ('admin', 'manager', 'operator'))
 );
 
-CREATE TABLE fruits (
+CREATE TABLE IF NOT EXISTS fruits (
     id BIGSERIAL PRIMARY KEY,
     name VARCHAR(120) NOT NULL UNIQUE,
     quantity_grams BIGINT NOT NULL DEFAULT 0,
@@ -19,7 +19,7 @@ CREATE TABLE fruits (
         CHECK (quantity_grams >= 0)
 );
 
-CREATE TABLE movements (
+CREATE TABLE IF NOT EXISTS movements (
     id BIGSERIAL PRIMARY KEY,
     fruit_id BIGINT NOT NULL REFERENCES fruits(id),
     user_id BIGINT NOT NULL REFERENCES users(id),
