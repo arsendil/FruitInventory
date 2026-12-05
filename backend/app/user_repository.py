@@ -52,61 +52,15 @@ def authenticate_user(username: str, password: str):
     user.pop("password_hash")
     return user
 
-def change_stock(
-    fruit_id: int,
-    user_id: int,
-    movement_type: str,
-    quantity_grams: int,
-    note: str = "",
-):
-    validate_stock_change(movement_type, quantity_grams)
-
+def get_user(user_id: int):
     with get_connection() as connection:
         with connection.cursor() as cursor:
             cursor.execute(
                 """
-                SELECT quantity_grams
-                FROM fruits
-                WHERE id = %s
-                FOR UPDATE;
+                SELECT id, username, role, created_at
+                FROM users
+                WHERE id = %s;
                 """,
-                (fruit_id,),
+                (user_id,),
             )
-            fruit = cursor.fetchone()
-
-            if fruit is None:
-                raise ValueError("Fruit not found")
-
-            if movement_type == "dispatch" and fruit["quantity_grams"] < quantity_grams:
-                raise ValueError("Insufficient stock")
-
-            if movement_type == "receive":
-                new_quantity = fruit["quantity_grams"] + quantity_grams
-            else:
-                new_quantity = fruit["quantity_grams"] - quantity_grams
-
-            cursor.execute(
-                """
-                UPDATE fruits
-                SET quantity_grams = %s
-                WHERE id = %s
-                RETURNING id, name, quantity_grams, created_at;
-                """,
-                (new_quantity, fruit_id),
-            )
-            updated_fruit = cursor.fetchone()
-
-            cursor.execute(
-                """
-                INSERT INTO movements (
-                    fruit_id, user_id, movement_type, quantity_grams, note
-                )
-                VALUES (%s, %s, %s, %s, %s)
-                RETURNING id, fruit_id, user_id, movement_type,
-                          quantity_grams, note, created_at;
-                """,
-                (fruit_id, user_id, movement_type, quantity_grams, note.strip()),
-            )
-            movement = cursor.fetchone()
-
-            return {"fruit": updated_fruit, "movement": movement}
+            return cursor.fetchone()
